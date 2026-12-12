@@ -299,6 +299,17 @@ SEED_APPS = {
   "homepage": "https://github.com/pyzahl/SoFiMagic",
   "featured": False,
  },
+ "org.openpmca.filmlab": {
+  "package": "org.openpmca.filmlab",
+  "name": "FilmLab",
+  "author": "OpenPMCA",
+  "desc": "Load a film look and shoot with its colours (Experimental; not yet run on a camera)",
+  "version": "0.1.0",
+  "url": "https://github.com/OpenPMCA/FilmLab/releases/download/v0.1.0/filmlab-0.1.0.apk",
+  "homepage": "https://github.com/OpenPMCA/FilmLab",
+  "featured": False,
+  "github_repo": "OpenPMCA/FilmLab",
+ },
 }
 
 
