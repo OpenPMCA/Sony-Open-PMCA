@@ -80,7 +80,7 @@ The macOS desktop defaults to MTP to avoid capturing mounted storage. Choose MTP
 * **Camera Diagnostics**: Reads model name, vendor, firmware version, serial number, lens info, and PTP capabilities.
 * **Shutter Count Reader**: Extracts actuation count from existing photos on storage using MakerNote Tag 9050a/b.
 * **Safe App Installation**: Model-eligibility gating prevents switching unsupported cameras into installer mode. Preflights APK package ID, Android API baseline (1–10), and signing certificates.
-* **Built-in App Store**: Direct downloads for 26 curated open-source camera apps (OpenMemories Tweak, BetterManual, RecipeLab, etc.).
+* **Built-in App Store**: Direct downloads for 27 curated open-source camera apps (OpenMemories Tweak, BetterManual, RecipeLab, etc.).
 * **Activity Logs**: Batched, searchable logs with level filtering and explicit latest-5,000-line retention/omission notice; Copy/Export describe the retained current-view scope.
 * **Native Qt UI**: sidebar, hairline-separated lists and system controls that follow the OS light/dark theme. One-click install from the Store, an inline progress strip and a 5,000-line Activity log. Layout and module map: [architecture](docs/architecture.md).
 * **Local Download Cancellation**: Cooperatively cancel downloads without replacing existing files or installing an app. Camera writes are not given a false Cancel/rollback promise.
