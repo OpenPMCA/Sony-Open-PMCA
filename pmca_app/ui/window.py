@@ -115,8 +115,12 @@ class MainWindow(QMainWindow):
   self.monitor.status.connect(self.on_status)
   self.monitor.start()
   run_job(lambda emit: self.backend.sync_catalog(), lambda value: self.apps_page.set_apps(value[0]), None)
-  self.backend.cleanup_update()
-  run_job(lambda emit: self.backend.check_update(self.version), self.offer_update,
+
+  def check(emit):
+   self.backend.cleanup_update()
+   return self.backend.check_update(self.version)
+
+  run_job(check, self.offer_update,
           lambda error: print('Could not check for a new version: %s' % error))
 
  # self-update
@@ -161,6 +165,7 @@ class MainWindow(QMainWindow):
    self.offer_update(update)
    print('Update failed: %s' % error)
    QMessageBox.warning(self, 'Update failed', str(error))
+   QDesktopServices.openUrl(QUrl(self.backend.releases_url))  # so the user can still update by hand
 
   run_job(work, done, failed, progress)
 
