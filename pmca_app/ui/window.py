@@ -1,9 +1,9 @@
 import os
 
-from PySide6.QtCore import Qt, QSize
-from PySide6.QtGui import QFont, QIcon, QKeySequence, QPixmap, QShortcut
-from PySide6.QtWidgets import (QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QMainWindow, QMessageBox,
-                               QStackedWidget, QVBoxLayout, QWidget)
+from PySide6.QtCore import Qt, QUrl
+from PySide6.QtGui import QDesktopServices, QFont, QKeySequence, QPixmap, QShortcut
+from PySide6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QMainWindow, QMessageBox,
+                               QPushButton, QStackedWidget, QVBoxLayout, QWidget)
 
 from .. import state as st
 from .activity_page import ActivityPage
@@ -11,9 +11,9 @@ from .apps_page import AppsPage
 from .camera_page import CameraPage
 from .runtime import CameraMonitor, run_job
 from .tools_page import ToolsPage
-from .widgets import StatusDot, styled
+from .widgets import BUTTON_STYLE, StatusDot, primary, styled
 
-STYLE = '''
+STYLE = BUTTON_STYLE + '''
 QWidget#sidebar { border-right: 1px solid palette(mid); }
 QListWidget#nav { border: none; background: transparent; outline: none; }
 QListWidget#nav::item { padding: 7px 12px; border-radius: 6px; margin: 1px 0; }
@@ -21,6 +21,7 @@ QListWidget#nav::item:selected { background: palette(highlight); color: palette(
 '''
 
 PAGES = ('Camera', 'Apps', 'Activity', 'Tools')
+CONTENT_WIDTH = 860
 
 
 class MainWindow(QMainWindow):
@@ -31,6 +32,8 @@ class MainWindow(QMainWindow):
   self.busy = False
   self._reading = False
   self.monitor = None
+  self.version = version
+  self.update_info = None
   self.setWindowTitle('Sony Open PMCA')
   self.resize(1000, 680)
   self.setMinimumSize(820, 560)
@@ -66,6 +69,12 @@ class MainWindow(QMainWindow):
    self.nav.addItem(QListWidgetItem(name))
   column.addWidget(self.nav, 1)
 
+  self.update_button = primary(QPushButton())
+  self.update_button.clicked.connect(self.start_update)
+  self.update_button.hide()
+  column.addWidget(self.update_button)
+  column.addSpacing(10)
+
   status = QHBoxLayout()
   status.setContentsMargins(8, 0, 0, 0)
   status.setSpacing(8)
@@ -88,6 +97,9 @@ class MainWindow(QMainWindow):
   self.tools_page = ToolsPage(self)
   for page in (self.camera_page, self.apps_page, self.activity_page, self.tools_page):
    self.stack.addWidget(page)
+  # The log uses all the width it gets; the other pages stay readable on wide screens.
+  for page in (self.camera_page, self.apps_page, self.tools_page):
+   page.setMaximumWidth(CONTENT_WIDTH)
   row.addWidget(self.stack, 1)
 
   self.nav.currentRowChanged.connect(self.stack.setCurrentIndex)
@@ -103,6 +115,54 @@ class MainWindow(QMainWindow):
   self.monitor.status.connect(self.on_status)
   self.monitor.start()
   run_job(lambda emit: self.backend.sync_catalog(), lambda value: self.apps_page.set_apps(value[0]), None)
+  self.backend.cleanup_update()
+  run_job(lambda emit: self.backend.check_update(self.version), self.offer_update,
+          lambda error: print('Could not check for a new version: %s' % error))
+
+ # self-update
+ def offer_update(self, update):
+  self.update_info = update
+  if update:
+   self.update_button.setText('Update to %s' % update.version)
+   self.update_button.show()
+
+ def start_update(self):
+  update, plan = self.update_info, self.backend.install_plan()
+  if plan.kind == 'brew':
+   QMessageBox.information(self, 'Update with Homebrew', 'Run:  brew upgrade --cask sony-open-pmca')
+   return
+  if plan.kind == 'manual':
+   QDesktopServices.openUrl(QUrl(self.backend.releases_url))
+   return
+  if QMessageBox.question(self, 'Update', 'Install version %s and restart?' % update.version) != QMessageBox.StandardButton.Yes:
+   return
+  if not self.begin_operation():
+   return
+  self.update_button.setText('Downloading…')
+
+  def work(emit):
+   self.backend.install_update(update, plan, lambda done, total: emit(100 * done / total if total else None, ''))
+
+  def progress(percent, _):
+   if percent is not None:
+    self.update_button.setText('Downloading %d%%' % percent)
+
+  def done(_):
+   self.busy = False  # a busy window refuses to close
+   try:
+    self.backend.relaunch(plan)
+   except OSError as error:
+    QMessageBox.warning(self, 'Update installed', 'Restart the app to finish.\n\n%s' % error)
+   self.close()
+   QApplication.quit()
+
+  def failed(error):
+   self.end_operation()
+   self.offer_update(update)
+   print('Update failed: %s' % error)
+   QMessageBox.warning(self, 'Update failed', str(error))
+
+  run_job(work, done, failed, progress)
 
  def closeEvent(self, event):
   if self.busy:
@@ -192,4 +252,5 @@ class MainWindow(QMainWindow):
   self.apps_page.refresh_controls()
   self.tools_page.refresh_controls()
   self.camera_page.render()
+  self.update_button.setEnabled(not self.busy)
   self._update_status_line()

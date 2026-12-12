@@ -5,7 +5,7 @@ from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QHBoxLayout, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
 from .. import state as st
-from .widgets import Rows, heading, muted, page_layout, styled, title
+from .widgets import Rows, heading, muted, page_layout, primary, styled, title
 from PySide6.QtWidgets import QLabel
 from PySide6.QtGui import QFont
 
@@ -88,31 +88,23 @@ class CameraPage(QWidget):
    button.clicked.connect(self.window_.reconnect)
    row.addWidget(button)
   if refresh:
-   button = QPushButton('Refresh')
-   button.setEnabled(not self.window_.busy)
-   button.clicked.connect(self.window_.refresh_details)
-   row.addWidget(button)
    copy = QPushButton('Copy details')
    copy.clicked.connect(self.copy_details)
    row.addWidget(copy)
-  row.addStretch(1)
+   button = primary(QPushButton('Refresh'))
+   button.setEnabled(not self.window_.busy)
+   button.clicked.connect(self.window_.refresh_details)
+   row.addWidget(button)
+  else:
+   row.addStretch(1)
   return row
 
  def _render_connected(self):
   state, props = self.state, self.props or {}
-  self.layout_.addWidget(title(props.get('Model') or state.name))
-  firmware = props.get('Firmware version')
-  line = []
-  if firmware and not str(firmware).startswith('Unavailable'):
-   line.append('Firmware %s' % firmware)
-  if state.mode:
-   line.append(state.mode)
-  if line:
-   self.layout_.addSpacing(2)
-   self.layout_.addWidget(muted('  ·  '.join(line), wrap=False))
-  self.layout_.addSpacing(14)
-  self.layout_.addLayout(self._buttons())
-  self.layout_.addSpacing(10)
+  header = self._buttons()
+  header.insertWidget(0, title(props.get('Model') or state.name), 1)
+  self.layout_.addLayout(header)
+  self.layout_.addSpacing(4)
   if self.loading and not self.props:
    self.layout_.addWidget(muted('Reading camera…'))
    return

@@ -28,6 +28,12 @@ class FakeBackend(object):
  def poll(self):
   return None
 
+ def cleanup_update(self):
+  pass
+
+ def check_update(self, current):
+  return None
+
  def load_catalog(self):
   return list(APPS)
 
@@ -141,6 +147,15 @@ class AppQtTest(unittest.TestCase):
   self.assertEqual(self.window.activity_page.text(), 'Camera connected\nError: link dropped')
   self.window.activity_page.level.setCurrentIndex(1)
   self.assertEqual(self.window.activity_page.text(), 'Error: link dropped')
+
+ def test_newer_release_is_offered_but_not_installed_without_a_click(self):
+  self.assertTrue(self.window.update_button.isHidden())
+  self.window.offer_update(SimpleNamespace(version='9.0.0'))
+  self.assertFalse(self.window.update_button.isHidden())
+  self.assertEqual(self.window.update_button.text(), 'Update to 9.0.0')
+  self.window.begin_operation()
+  self.assertFalse(self.window.update_button.isEnabled())
+  self.window.end_operation()
 
  def test_shortcuts_target_four_pages(self):
   self.assertEqual(self.window.stack.count(), 4)

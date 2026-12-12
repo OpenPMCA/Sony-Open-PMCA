@@ -85,6 +85,7 @@ class ToolRow(QWidget):
   row.addLayout(text, 1)
   self.buttons = buttons
   for button in buttons:
+   button.setMinimumWidth(112)
    row.addWidget(button)
   outer.addLayout(row)
 
@@ -114,8 +115,8 @@ class ToolsPage(QWidget):
   self.flash.clicked.connect(self.update_firmware)
   self.firmware_row = ToolRow('Firmware update', 'No file chosen.', [choose, self.flash])
   self.choose = choose
-  layout.addWidget(ToolRow('Updater mode', 'Restarts the camera into firmware update mode to change hidden settings. Firmware stays untouched.', [self.updater]))
-  layout.addWidget(ToolRow('Service mode', 'Uses the service USB mode. Needs libusb access to the camera in Mass Storage.', [self.service]))
+  layout.addWidget(ToolRow('Updater mode', 'Change hidden settings. Firmware stays untouched.', [self.updater]))
+  layout.addWidget(ToolRow('Service mode', 'Change hidden settings over libusb in Mass Storage.', [self.service]))
   layout.addWidget(self.firmware_row)
   layout.addWidget(Hairline())
   layout.addStretch(1)

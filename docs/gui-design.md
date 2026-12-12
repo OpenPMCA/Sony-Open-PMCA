@@ -14,8 +14,8 @@ Qt (PySide6) with the platform's native style. Palette-driven colours, so light 
 
 | Page | Content |
 |---|---|
-| Camera | Connection steps when nothing is connected; otherwise model, firmware, identity, shutter count with provenance, connection. Refresh and Copy details. |
-| Apps | Store list with filter, one-click Install (download, validate, install), Save APK, Source, Install APK file, Check updates. One operation strip at the bottom. |
+| Camera | Connection steps when nothing is connected; otherwise model, firmware, identity, shutter count with provenance, connection. Copy details and Refresh. |
+| Apps | Store list with filter, one-click Install (download, validate, install), Save APK and Source in a ⋯ menu, Install APK file, Refresh catalog. One operation strip at the bottom. |
 | Activity | Latest 5,000 lines, filter, Errors only, Copy, Save, Clear. |
 | Tools | Updater mode, service mode, firmware update for bodies without PMCA apps. Not verified on physical hardware here. |
 
@@ -23,6 +23,7 @@ Shortcuts: Ctrl/Cmd+1 to 4.
 
 ## Behaviour
 
+- The app looks for a newer release at launch. Updating happens only on click: download, check SHA-256, replace, restart. Homebrew, source and read-only installs are sent to brew or the release page.
 - One camera operation at a time. Polling pauses during an operation, and closing the window is refused while one runs.
 - The monitor reads status every 3 s. Details are read once per camera identity, or on Refresh.
 - Downloading never installs by itself. Cancel applies to downloads only; camera writes cannot be cancelled safely.
