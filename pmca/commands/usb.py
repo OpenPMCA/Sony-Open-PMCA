@@ -1,3 +1,4 @@
+import collections
 import contextlib
 import io
 import json
@@ -923,8 +924,16 @@ class UsbDriverList(contextlib.AbstractContextManager):
   self._drivers = []
 
  def listDevices(self, vendor):
+  # libusb also sees devices a native Windows driver owns, so skip those copies. Native contexts come first.
+  native = collections.Counter()
   for driver in self._drivers:
    for dev in driver.listDevices(vendor):
+    key = dev.idVendor, dev.idProduct
+    if not driver.name.startswith('libusb-'):
+     native[key] += 1
+    elif native[key]:
+     native[key] -= 1
+     continue
     yield dev, driver.classType, driver.openDevice(dev)
 
 
