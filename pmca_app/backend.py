@@ -11,11 +11,15 @@ from pmca.platform.backend.senser import SenserPlatformBackend
 from pmca.platform.backend.usb import UsbPlatformBackend
 from pmca.platform.tweaks import TweakInterface
 
+from . import updater
+
 
 PACKAGE_NAME = re.compile(r'^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)*$')
 
 
 class Backend(object):
+ releases_url = updater.RELEASES_URL
+
  def __init__(self, driver=None):
   self.driver = driver or cmd.getDefaultDriverName()
   self._cache_dir = None
@@ -26,6 +30,13 @@ class Backend(object):
 
  def read_details(self):
   return cmd.getReadOnlyCameraInfo(self.driver)
+
+ # self-update
+ check_update = staticmethod(updater.check)
+ install_plan = staticmethod(updater.install_plan)
+ install_update = staticmethod(updater.install)
+ relaunch = staticmethod(updater.relaunch)
+ cleanup_update = staticmethod(updater.cleanup)
 
  # store
  def load_catalog(self):

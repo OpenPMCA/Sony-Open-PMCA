@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (QFileDialog, QHBoxLayout, QLabel, QLineEdit, QMen
 from pmca.util.http import DownloadCancelledError
 
 from .runtime import run_job
-from .widgets import ElidedLabel, Hairline, muted, page_layout, styled, title
+from .widgets import ElidedLabel, Hairline, muted, page_layout, primary, styled, title
 
 
 def installed_message(result, camera):
@@ -30,7 +30,7 @@ class AppRow(QWidget):
   outer.setSpacing(0)
   outer.addWidget(Hairline())
   row = QHBoxLayout()
-  row.setContentsMargins(0, 11, 0, 11)
+  row.setContentsMargins(0, 11, 10, 11)
   row.setSpacing(12)
   text = QVBoxLayout()
   text.setSpacing(1)
@@ -46,10 +46,13 @@ class AppRow(QWidget):
   line.setForegroundRole(line.palette().ColorRole.PlaceholderText)
   text.addWidget(line)
   row.addLayout(text, 1)
-  self.install = QPushButton('Install')
+  self.install = primary(QPushButton('Install'))
   self.install.clicked.connect(lambda: page.install_app(app))
   row.addWidget(self.install)
-  more = QPushButton('More')
+  more = QToolButton()
+  more.setText('⋯')
+  more.setAccessibleName('More actions for %s' % (app.get('name') or app['package']))
+  more.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
   menu = QMenu(more)
   menu.addAction('Save APK…', lambda: page.save_app(app))
   if app.get('homepage'):
@@ -83,7 +86,7 @@ class AppsPage(QWidget):
   self.file_button = QPushButton('Install APK file…')
   self.file_button.clicked.connect(self.install_file)
   top.addWidget(self.file_button)
-  self.sync_button = QPushButton('Check updates')
+  self.sync_button = QPushButton('Refresh catalog')
   self.sync_button.clicked.connect(self.sync)
   top.addWidget(self.sync_button)
   layout.addLayout(top)

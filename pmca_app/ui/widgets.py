@@ -4,6 +4,30 @@ from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPalette
 from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
 
 
+# Neutral greys with alpha read correctly on both the light and the dark palette.
+BUTTON_STYLE = '''
+QPushButton { padding: 5px 14px; min-height: 18px; border: 1px solid rgba(128,128,128,0.40); border-radius: 7px; background: palette(base); }
+QPushButton:hover { border-color: rgba(128,128,128,0.75); }
+QPushButton:pressed { background: rgba(128,128,128,0.22); }
+QPushButton:default { border-color: palette(highlight); }
+QPushButton:disabled { color: rgba(128,128,128,0.75); border-color: rgba(128,128,128,0.22); background: transparent; }
+QPushButton[primary="true"] { background: palette(highlight); border-color: palette(highlight); color: palette(highlighted-text); font-weight: 600; }
+QPushButton[primary="true"]:pressed { background: palette(dark); }
+QPushButton[primary="true"]:disabled { background: transparent; border-color: rgba(128,128,128,0.22); color: rgba(128,128,128,0.75); }
+QLineEdit { padding: 5px 9px; border: 1px solid rgba(128,128,128,0.40); border-radius: 7px; background: palette(base); }
+QLineEdit:focus { border-color: palette(highlight); }
+QToolButton { padding: 5px 10px; min-height: 18px; border: none; border-radius: 7px; font-weight: 600; }
+QToolButton:hover { background: rgba(128,128,128,0.18); }
+QToolButton::menu-indicator { image: none; }
+'''
+
+
+def primary(button):
+ """Mark the one main action of a row or page."""
+ button.setProperty('primary', True)
+ return button
+
+
 def styled(label, size=0, weight=QFont.Weight.Normal, muted=False, wrap=False, selectable=False):
  font = label.font()
  if size:
