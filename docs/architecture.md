@@ -6,6 +6,7 @@ pmca_app/
   main.py                QApplication bootstrap, --check-runtime for packaged builds
   state.py               CameraState and display grouping. Pure Python.
   backend.py             Blocking operations over the pmca package. No Qt.
+  updater.py             Self-update from GitHub releases. No Qt.
   ui/
     runtime.py           LogBus (stdout to Activity), Job (thread pool), CameraMonitor
     window.py            Main window, sidebar, camera state, operation lock

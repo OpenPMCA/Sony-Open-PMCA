@@ -9,8 +9,11 @@ from unittest.mock import patch
 from pmca_app import updater
 
 
+DOWNLOADS = 'https://github.com/OpenPMCA/Sony-Open-PMCA/releases/download/'
+
+
 def release(tag, *names):
- return {'tag_name': tag, 'assets': [{'name': n, 'browser_download_url': 'https://example.com/' + n} for n in names]}
+ return {'tag_name': tag, 'assets': [{'name': n, 'browser_download_url': '%s%s/%s' % (DOWNLOADS, tag, n)} for n in names]}
 
 
 class Response(io.BytesIO):
@@ -44,6 +47,12 @@ class FindUpdateTest(unittest.TestCase):
   self.assertIsNone(updater.find_update('1.0.0', release('nightly', 'SHA256SUMS'), 'win32'))
 
 
+ def test_files_hosted_anywhere_else_are_ignored(self):
+  bad = release('v2.0.0', 'Sony-Open-PMCA-2.0.0-windows-x64.exe', 'SHA256SUMS')
+  bad['assets'][0]['browser_download_url'] = 'https://example.com/Sony-Open-PMCA-2.0.0-windows-x64.exe'
+  self.assertIsNone(updater.find_update('1.0.0', bad, 'win32'))
+
+
 class InstallPlanTest(unittest.TestCase):
  def test_source_checkout_is_never_replaced(self):
   self.assertEqual(updater.install_plan(frozen=False).kind, 'manual')
@@ -63,7 +72,7 @@ class InstallPlanTest(unittest.TestCase):
    self.assertEqual(updater.install_plan('darwin', True, installed, {}).kind, 'brew')
 
  def test_read_only_directory_is_manual(self):
-  with patch.object(updater.os, 'access', return_value=False):
+  with patch.object(updater.tempfile, 'TemporaryFile', side_effect=PermissionError):
    self.assertEqual(updater.install_plan('win32', True, '/x/app.exe', {}).kind, 'manual')
 
 

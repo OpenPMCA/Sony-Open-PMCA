@@ -40,7 +40,8 @@ def find_update(current, release, system=sys.platform):
   return None
  assets = {a.get('name'): a.get('browser_download_url') for a in release.get('assets') or []}
  name = 'Sony-Open-PMCA-%s-%s' % (version, SUFFIXES[system])
- if not assets.get(name) or not assets.get('SHA256SUMS'):
+ prefix = 'https://github.com/%s/%s/releases/download/v%s/' % (REPO + (version,))
+ if not all(str(assets.get(n)).startswith(prefix) for n in (name, 'SHA256SUMS')):
   return None
  return Update(version, name, assets[name], assets['SHA256SUMS'])
 
@@ -70,7 +71,13 @@ def install_plan(system=sys.platform, frozen=None, executable=None, environ=None
    return Plan('brew', target)
  else:
   return manual
- return Plan('auto', target) if os.access(str(target.parent), os.W_OK) else manual
+ # os.access ignores Windows ACLs (Program Files looks writable), so create a file to find out.
+ try:
+  with tempfile.TemporaryFile(dir=str(target.parent)):
+   pass
+ except OSError:
+  return manual
+ return Plan('auto', target)
 
 
 def _open(url):
