@@ -1,6 +1,6 @@
 cask "sony-open-pmca" do
-  version "1.5.0"
-  sha256 "ea984812b5a47d62b3db6f28b3fc12b8289a7603d534ce03e598514f1eae4dec"
+  version "1.5.1"
+  sha256 "f3e7236f3d6d64a170db23da7c08146e9c788ad80cd3e32fc0e3e60ae24907f7"
 
   url "https://github.com/OpenPMCA/Sony-Open-PMCA/releases/download/v#{version}/Sony-Open-PMCA-#{version}-macos-arm64.zip"
   name "Sony Open PMCA"
