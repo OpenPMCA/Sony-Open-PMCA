@@ -66,11 +66,26 @@ class AppRow(QWidget):
   return text in hay
 
 
+def is_openpmca(app):
+ """Apps made by OpenPMCA get their own section."""
+ return str(app.get('github_repo') or '').startswith('OpenPMCA/')
+
+
+class Section(QWidget):
+ def __init__(self, name):
+  QWidget.__init__(self)
+  box = QVBoxLayout(self)
+  box.setContentsMargins(0, 18, 0, 6)
+  box.addWidget(styled(QLabel(name), size=1, weight=QFont.Weight.DemiBold))
+  self.rows = []
+
+
 class AppsPage(QWidget):
  def __init__(self, window):
   QWidget.__init__(self)
   self.window_ = window
   self.rows = []
+  self.sections = []
   self.abort = None
   layout = page_layout(self)
 
@@ -122,19 +137,33 @@ class AppsPage(QWidget):
 
  # list
  def set_apps(self, apps):
-  for row in self.rows:
-   row.deleteLater()
+  for widget in self.rows + self.sections:
+   widget.deleteLater()
   self.rows = []
-  for app in sorted(apps, key=lambda a: (not a.get('featured'), (a.get('name') or '').lower())):
-   row = AppRow(app, self)
-   self.rows.append(row)
-   self.list_layout.insertWidget(self.list_layout.count() - 1, row)
+  self.sections = []
+  ordered = sorted(apps, key=lambda a: (not a.get('featured'), (a.get('name') or '').lower()))
+  ours = [a for a in ordered if is_openpmca(a)]
+  groups = [('OpenPMCA', ours), ('Community', [a for a in ordered if not is_openpmca(a)])] if ours else [(None, ordered)]
+  for name, group in groups:
+   section = None
+   if name and group:
+    section = Section(name)
+    self.sections.append(section)
+    self.list_layout.insertWidget(self.list_layout.count() - 1, section)
+   for app in group:
+    row = AppRow(app, self)
+    self.rows.append(row)
+    if section:
+     section.rows.append(row)
+    self.list_layout.insertWidget(self.list_layout.count() - 1, row)
   self.refresh_controls()
 
  def apply_filter(self, text):
   text = text.strip().lower()
   for row in self.rows:
    row.setVisible(row.matches(text))
+  for section in self.sections:
+   section.setVisible(any(row.matches(text) for row in section.rows))
 
  def refresh_controls(self):
   busy = self.window_.busy

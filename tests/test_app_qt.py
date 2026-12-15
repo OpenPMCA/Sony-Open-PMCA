@@ -157,10 +157,44 @@ class AppQtTest(unittest.TestCase):
   self.assertFalse(self.window.update_button.isEnabled())
   self.window.end_operation()
 
- def test_shortcuts_target_four_pages(self):
-  self.assertEqual(self.window.stack.count(), 4)
-  self.window.nav.setCurrentRow(3)
+ def test_shortcuts_target_five_pages(self):
+  self.assertEqual(self.window.stack.count(), 5)
+  self.window.nav.setCurrentRow(4)
   self.assertIs(self.window.stack.currentWidget(), self.window.tools_page)
+
+
+ def test_openpmca_apps_get_their_own_section(self):
+  page = self.window.apps_page
+  page.set_apps(APPS + [{'package': 'org.openpmca.x', 'name': 'XLab', 'author': 'OpenPMCA', 'desc': 'ours',
+                         'github_repo': 'OpenPMCA/XLab'}])
+  self.assertEqual([r.app['name'] for r in page.rows], ['XLab', 'One', 'Two'])
+  self.assertEqual(len(page.sections), 2)
+  self.assertEqual([r.app['name'] for r in page.sections[0].rows], ['XLab'])
+  page.filter.setText('second')
+  self.assertTrue(page.sections[0].isHidden())
+  self.assertFalse(page.sections[1].isHidden())
+  page.filter.setText('')
+  page.set_apps(APPS)
+  self.assertEqual(page.sections, [])
+
+ def test_frames_page_lists_and_checks_frames(self):
+  import tempfile
+  from pmca import frames
+  page = self.window.frames_page
+  folder = tempfile.mkdtemp()
+  good = frames.write_templates(folder)[0]
+  bad = os.path.join(folder, 'bad.png')
+  with open(bad, 'wb') as f:
+   f.write(b'nope')
+  page.add([good, bad, good])
+  self.assertEqual(len(page.rows), 2)
+  self.assertEqual(page.ready(), [good])
+  self.assertTrue(page.copy_button.isEnabled())
+  self.assertFalse(page.send_button.isEnabled())
+  page.address.setText('192.168.1.23')
+  self.assertTrue(page.send_button.isEnabled())
+  page.remove(page.rows[0])
+  self.assertFalse(page.copy_button.isEnabled())
 
 
 if __name__ == '__main__':

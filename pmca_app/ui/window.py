@@ -9,6 +9,7 @@ from .. import state as st
 from .activity_page import ActivityPage
 from .apps_page import AppsPage
 from .camera_page import CameraPage
+from .frames_page import FramesPage
 from .runtime import CameraMonitor, run_job
 from .tools_page import ToolsPage
 from .widgets import BUTTON_STYLE, StatusDot, primary, styled
@@ -20,7 +21,7 @@ QListWidget#nav::item { padding: 7px 12px; border-radius: 6px; margin: 1px 0; }
 QListWidget#nav::item:selected { background: palette(highlight); color: palette(highlighted-text); }
 '''
 
-PAGES = ('Camera', 'Apps', 'Activity', 'Tools')
+PAGES = ('Camera', 'Apps', 'Frames', 'Activity', 'Tools')
 CONTENT_WIDTH = 860
 
 
@@ -93,12 +94,13 @@ class MainWindow(QMainWindow):
   self.stack = QStackedWidget()
   self.camera_page = CameraPage(self)
   self.apps_page = AppsPage(self)
+  self.frames_page = FramesPage(self)
   self.activity_page = ActivityPage(self)
   self.tools_page = ToolsPage(self)
-  for page in (self.camera_page, self.apps_page, self.activity_page, self.tools_page):
+  for page in (self.camera_page, self.apps_page, self.frames_page, self.activity_page, self.tools_page):
    self.stack.addWidget(page)
   # The log uses all the width it gets; the other pages stay readable on wide screens.
-  for page in (self.camera_page, self.apps_page, self.tools_page):
+  for page in (self.camera_page, self.apps_page, self.frames_page, self.tools_page):
    page.setMaximumWidth(CONTENT_WIDTH)
   row.addWidget(self.stack, 1)
 

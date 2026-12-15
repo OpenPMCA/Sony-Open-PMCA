@@ -15,7 +15,8 @@ Qt (PySide6) with the platform's native style. Palette-driven colours, so light 
 | Page | Content |
 |---|---|
 | Camera | Connection steps when nothing is connected; otherwise model, firmware, identity, shutter count with provenance, connection. Copy details and Refresh. |
-| Apps | Store list with filter, one-click Install (download, validate, install), Save APK and Source in a ⋯ menu, Install APK file, Refresh catalog. One operation strip at the bottom. |
+| Apps | Store list with filter, OpenPMCA's apps in their own section, one-click Install (download, validate, install), Save APK and Source in a ⋯ menu, Install APK file, Refresh catalog. One operation strip at the bottom. |
+| Frames | PNG frames for BoothLab: checked against the layouts, copied to a mounted card's `BOOTHLAB/FRAMES` or sent to the camera's Wi-Fi address. Save templates. |
 | Activity | Latest 5,000 lines, filter, Errors only, Copy, Save, Clear. |
 | Tools | Updater mode, service mode, firmware update for bodies without PMCA apps. Not verified on physical hardware here. |
 

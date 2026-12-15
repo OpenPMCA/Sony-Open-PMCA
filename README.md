@@ -63,7 +63,7 @@ brew install --cask sony-open-pmca
 1. Set Camera USB Mode    → Menu → Setup (wrench) → USB Connection → MTP
 2. Connect Camera to PC   → Use a USB data cable (camera powered on)
 3. Launch Sony Open PMCA  → App automatically detects and connects
-4. Choose an Action       → Camera (details) | Apps (one-click install) | Activity (log) | Tools (older bodies)
+4. Choose an Action       → Camera (details) | Apps (one-click install) | Frames (BoothLab) | Activity (log) | Tools (older bodies)
 ```
 
 ### MTP or Mass Storage?
@@ -80,7 +80,8 @@ The macOS desktop defaults to MTP to avoid capturing mounted storage. Choose MTP
 * **Camera Diagnostics**: Reads model name, vendor, firmware version, serial number, lens info, and PTP capabilities.
 * **Shutter Count Reader**: Extracts actuation count from existing photos on storage using MakerNote Tag 9050a/b.
 * **Safe App Installation**: Model-eligibility gating prevents switching unsupported cameras into installer mode. Preflights APK package ID, Android API baseline (1–10), and signing certificates.
-* **Built-in App Store**: Direct downloads for 27 curated open-source camera apps (OpenMemories Tweak, BetterManual, RecipeLab, etc.).
+* **Built-in App Store**: Direct downloads for 31 curated open-source camera apps (OpenMemories Tweak, BetterManual, RecipeLab, etc.), with OpenPMCA's own apps (AutoLab, BoothLab, BracketLab, FilmLab, FrameLab) in their own section.
+* **BoothLab Frames**: Check PNG frames, copy them to the camera's card (`BOOTHLAB/FRAMES`) with the camera in Mass Storage mode, or send them to BoothLab over Wi-Fi. Saves blank templates with the holes cut out.
 * **Activity Logs**: Batched, searchable logs with level filtering and explicit latest-5,000-line retention/omission notice; Copy/Export describe the retained current-view scope.
 * **Native Qt UI**: sidebar, hairline-separated lists and system controls that follow the OS light/dark theme. One-click install from the Store, an inline progress strip and a 5,000-line Activity log. Layout and module map: [architecture](docs/architecture.md).
 * **Local Download Cancellation**: Cooperatively cancel downloads without replacing existing files or installing an app. Camera writes are not given a false Cancel/rollback promise.
