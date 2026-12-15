@@ -24,6 +24,10 @@ class FramesTest(unittest.TestCase):
   self.assertEqual(frames.png_size(png(os.path.join(self.dir, 'a.png'), 1500, 1000)), (1500, 1000))
   self.assertEqual(frames.layouts_for(3000, 2000), ['single', 'grid'])
   self.assertEqual(frames.layouts_for(500, 1500), ['strip'])
+  self.assertEqual(frames.layouts_for(1050, 1250), ['polaroid'])
+  self.assertEqual(frames.layouts_for(600, 1500), ['trio'])
+  for name, (w, h, _) in frames.LAYOUTS.items():
+   self.assertIn(name, frames.layouts_for(w, h))
   self.assertEqual(frames.layouts_for(800, 800), [])
   self.assertEqual(frames.layouts_for(0, 0), [])
 

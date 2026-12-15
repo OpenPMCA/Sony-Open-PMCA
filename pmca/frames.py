@@ -16,10 +16,15 @@ PORT = 8080
 # name: (width, height, holes as left, top, right, bottom)
 LAYOUTS = {
  'single': (1500, 1000, [(150, 60, 1350, 860)]),
- 'grid': (1500, 1000, [(130, 40, 730, 440), (770, 40, 1370, 440), (130, 460, 730, 860), (770, 460, 1370, 860)]),
+ 'polaroid': (1050, 1250, [(60, 60, 990, 990)]),
+ 'duo': (1000, 1500, [(70, 70, 930, 643), (70, 673, 930, 1246)]),
  'strip': (500, 1500, [(40, 40, 460, 320), (40, 342, 460, 622), (40, 644, 460, 924), (40, 946, 460, 1226)]),
+ 'trio': (600, 1500, [(40, 40, 560, 387), (40, 409, 560, 756), (40, 778, 560, 1125)]),
+ 'grid': (1500, 1000, [(130, 40, 730, 440), (770, 40, 1370, 440), (130, 460, 730, 860), (770, 460, 1370, 860)]),
+ 'six': (1500, 900, [(70, 40, 503, 329), (533, 40, 966, 329), (996, 40, 1429, 329),
+                     (70, 359, 503, 648), (533, 359, 966, 648), (996, 359, 1429, 648)]),
 }
-NAMES = {'single': 'Single', 'grid': 'Grid', 'strip': 'Strip'}
+NAMES = {'single': 'Single', 'polaroid': 'Polaroid', 'duo': 'Duo', 'strip': 'Strip', 'trio': 'Trio', 'grid': 'Grid', 'six': 'Six'}
 
 
 def png_size(path):
@@ -35,7 +40,7 @@ def png_size(path):
 
 
 def layouts_for(width, height):
- """The layouts a frame of this size fits: 3:2 fits Single and Grid, 1:3 fits Strip."""
+ """The layouts a frame of this size fits: each layout has a shape of its own, except that 3:2 fits Single and Grid."""
  if width <= 0 or height <= 0:
   return []
  return [name for name, (w, h, _) in LAYOUTS.items() if abs(math.log(width / height / (w / h))) < 0.05]
@@ -141,7 +146,7 @@ def template_png(name):
 
 
 def write_templates(folder):
- """Writes boothlab-single.png, -grid.png and -strip.png; returns their paths."""
+ """Writes a boothlab-<layout>.png for each layout; returns their paths."""
  os.makedirs(folder, exist_ok=True)
  out = []
  for name in LAYOUTS:
